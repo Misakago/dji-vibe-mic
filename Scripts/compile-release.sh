@@ -6,7 +6,9 @@ cd "$(dirname "$0")/.."
 out="${1:?Missing staging directory}"
 [[ "$out" == "$PWD"/build/app.* && -d "$out" ]] || exit 2
 target=arm64-apple-macos26.0
-swift_flags=(-target "$target" -swift-version 6 -O -whole-module-optimization -gnone
+# Homebrew already sandboxes this build. macOS refuses the nested sandbox that
+# swiftc puts around Xcode's macro plugins. Only Apple's own macros are used.
+swift_flags=(-target "$target" -swift-version 6 -disable-sandbox -O -whole-module-optimization -gnone
              -module-cache-path "$PWD/.build/ReleaseModules.noindex")
 # A newer compiler can build against older SDKs that lack these declarations.
 IFS=. read -r major minor _ <<< "${2:?Missing SDK version}"
