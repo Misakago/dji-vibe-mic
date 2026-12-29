@@ -78,6 +78,14 @@ private func tap(_ clicks: inout Clicks, _ start: Int, duration: Int = 45) {
     #expect(key.edge(page: 12, usage: 233, pressed: false) == nil)
 }
 
+@Test func supportedReceiverProducts() {
+    #expect(Shutter.products == [0x4011, 0x4015, 0x4115])
+    #expect(Shutter.supports(product: 0x4011))
+    #expect(Shutter.supports(product: 0x4015))
+    #expect(Shutter.supports(product: 0x4115))
+    #expect(!Shutter.supports(product: 0x1234))
+}
+
 @Test func priority() {
     #expect(Preference.automatic.select(bluetooth: true, usb: true) == .bluetooth)
     #expect(Preference.automatic.select(bluetooth: false, usb: true) == .usb)

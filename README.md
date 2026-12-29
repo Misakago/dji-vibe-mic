@@ -22,6 +22,8 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
 **The first-generation transmitter and USB receiver still need hardware testing.** Try the timing in Practice, then in a blank local document. If the entire third press goes unreported, the app may interpret the first two as a double press.
 
+**DJI Mic Mini 2S is supported only through its USB receiver path (experimental, untested on hardware).** Bluetooth remains first-generation only.
+
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
 <a id="install"></a>

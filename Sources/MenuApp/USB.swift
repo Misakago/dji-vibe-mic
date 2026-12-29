@@ -30,21 +30,28 @@ final class USB {
     static func request() { _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent) }
 
     static var attached: Bool {
-        guard let description = IOServiceMatching("IOUSBHostDevice") else { return false }
-        let identifiers = ["idVendor": Shutter.vendor, "idProduct": Shutter.product] as CFDictionary
-        let key = kIOPropertyMatchKey as CFString
-        CFDictionarySetValue(
-            description, Unmanaged.passUnretained(key).toOpaque(),
-            Unmanaged.passUnretained(identifiers).toOpaque())
-        var iterator: io_iterator_t = IO_OBJECT_NULL
-        guard IOServiceGetMatchingServices(kIOMainPortDefault,description,&iterator) == KERN_SUCCESS else { return false }
-        defer { IOObjectRelease(iterator) }
-        let first = IOIteratorNext(iterator)
-        guard first != IO_OBJECT_NULL else { return false }
-        IOObjectRelease(first)
-        let another = IOIteratorNext(iterator)
-        if another != IO_OBJECT_NULL { IOObjectRelease(another); return false }
-        return IOIteratorIsValid(iterator) != 0
+        var total = 0
+        for product in Shutter.products {
+            guard let description = IOServiceMatching("IOUSBHostDevice") else { return false }
+            let identifiers = ["idVendor": Shutter.vendor, "idProduct": product] as CFDictionary
+            let key = kIOPropertyMatchKey as CFString
+            CFDictionarySetValue(
+                description, Unmanaged.passUnretained(key).toOpaque(),
+                Unmanaged.passUnretained(identifiers).toOpaque())
+            var iterator: io_iterator_t = IO_OBJECT_NULL
+            guard IOServiceGetMatchingServices(kIOMainPortDefault, description, &iterator) == KERN_SUCCESS
+            else { return false }
+            defer { IOObjectRelease(iterator) }
+            while true {
+                let service = IOIteratorNext(iterator)
+                guard service != IO_OBJECT_NULL else { break }
+                IOObjectRelease(service)
+                total += 1
+                if total > 1 { return false }
+            }
+            guard IOIteratorIsValid(iterator) != 0 else { return false }
+        }
+        return total == 1
     }
 
     func refresh(attached: Bool) {
@@ -56,13 +63,15 @@ final class USB {
         if state == .busy, manager != nil { stop(.waiting) }
         guard manager == nil else { return }
         let m = IOHIDManagerCreate(kCFAllocatorDefault, 0)
-        IOHIDManagerSetDeviceMatching(
+        IOHIDManagerSetDeviceMatchingMultiple(
             m,
-            [
-                kIOHIDVendorIDKey: Shutter.vendor, kIOHIDProductIDKey: Shutter.product,
-                kIOHIDPrimaryUsagePageKey: 12, kIOHIDPrimaryUsageKey: 1,
-                kIOHIDTransportKey: "USB",
-            ] as CFDictionary)
+            Shutter.products.sorted().map {
+                [
+                    kIOHIDVendorIDKey: Shutter.vendor, kIOHIDProductIDKey: $0,
+                    kIOHIDPrimaryUsagePageKey: 12, kIOHIDPrimaryUsageKey: 1,
+                    kIOHIDTransportKey: "USB",
+                ] as CFDictionary
+            } as CFArray)
         IOHIDManagerSetInputValueMatchingMultiple(
             m,
             [0xe9, 0xea].map {

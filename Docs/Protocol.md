@@ -23,7 +23,7 @@
 
 ## USB 接收器
 
-[USB.swift](../Sources/MenuApp/USB.swift) 只申请独占 `2CA3:4011`、USB 传输、消费控制页 `0x0C`、主用量 `0x01` 的 HID 集合。把用量 `0xE9` 与 `0xEA` 的并集当作一个键，只有集合从空变为非空或反向变化时才产生边沿。一次只接受同一接收器的事件。两个发射器若都配到同一接收器，不能从 HID 事件区分操作者。
+[USB.swift](../Sources/MenuApp/USB.swift) 只申请独占 `2CA3` 的 `4011`、`4015` 或 `4115`（DJI Mic Mini 2S 为 `4015` / `4115`，experimental, untested on hardware）、USB 传输、消费控制页 `0x0C`、主用量 `0x01` 的 HID 集合。把用量 `0xE9` 与 `0xEA` 的并集当作一个键，只有集合从空变为非空或反向变化时才产生边沿。一次只接受同一接收器的事件。两个发射器若都配到同一接收器，不能从 HID 事件区分操作者。
 
 [ReceiverAudio.swift](../Sources/MenuApp/ReceiverAudio.swift) 只在以下条件同时满足时启动采集。
 

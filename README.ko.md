@@ -22,6 +22,8 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
 **1세대 송신기와 USB 수신기의 실기기 검증은 아직 끝나지 않았습니다.** 먼저 연습 화면에서 누르는 간격을 익힌 뒤 빈 로컬 문서에서 시험하세요. 세 번째 누름 신호가 통째로 누락되면 두 번 누른 것으로 인식할 수 있습니다.
 
+**DJI Mic Mini 2S는 USB 수신기 경로만 지원합니다(experimental, untested on hardware).** Bluetooth는 1세대만 지원합니다.
+
 [Mac 검증 결과](Docs/Verification.md) · [실기기 점검표](Docs/Hardware.md)
 
 <a id="install"></a>

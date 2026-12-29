@@ -22,6 +22,8 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
 **初代送信機と USB レシーバーでの動作確認はこれからです。** まず「試し押し」で、次に空のローカル文書で間隔を確かめてください。3 回目の信号が丸ごと届かなかった場合、2 回押しとして認識されることがあります。
 
+**DJI Mic Mini 2S は USB レシーバー経路のみ対応（experimental, untested on hardware）。** Bluetooth は初代のみ対応しています。
+
 [Mac での検証結果](Docs/Verification.md) · [実機チェックリスト](Docs/Hardware.md)
 
 <a id="install"></a>

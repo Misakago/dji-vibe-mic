@@ -22,6 +22,8 @@ https://github.com/user-attachments/assets/1b10bcca-ff15-4549-ba05-64ffce648a0a
 
 **首代发射器和 USB 接收器尚待实机验证。** 请先在「试按」和空白本地文稿中确认节奏。漏报整个第三击对软件不可见，可能被判为双击。
 
+**DJI Mic Mini 2S 仅支持 USB 接收器路径（experimental, untested on hardware）。** Bluetooth 仍只支持一代。
+
 [本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md)
 
 <a id="install"></a>

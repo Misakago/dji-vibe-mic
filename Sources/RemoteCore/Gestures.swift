@@ -83,7 +83,8 @@ public struct Clicks: Sendable {
 /// Only a transition of the union represents a button edge.
 public struct Shutter: Sendable {
     public static let vendor = 0x2ca3
-    public static let product = 0x4011
+    public static let products: Set<UInt32> = [0x4011, 0x4015, 0x4115]
+    public static func supports(product: UInt32) -> Bool { products.contains(product) }
     private var active: Set<UInt32> = []
     public init() {}
 
