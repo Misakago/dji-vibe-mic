@@ -57,6 +57,8 @@
 "USB 音频转接" = "USB Audio";
 "允许麦克风访问…" = "Allow Microphone Access…";
 "登录时打开" = "Open at Login";
+"自动聚焦输入框" = "Auto-Focus Input Field";
+"触发前用辅助功能找到当前应用最可能的输入框并聚焦，无需先点鼠标。仅读取角色与位置，不读内容；纯自绘界面会跳过。" = "Before triggering, uses Accessibility to find and focus the most likely input field in the current app, so you needn't click first. Reads only roles and geometry, never content; fully custom-drawn surfaces are skipped.";
 "更新音频组件需要管理员授权。系统可能要在下次重启后才能加载新版本。" = "Updating the audio plug-in requires administrator approval. You may need to restart your Mac later.";
 "已允许" = "Allowed";
 "按下快捷键…" = "Press a shortcut…";

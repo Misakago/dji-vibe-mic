@@ -81,6 +81,9 @@ final class Hub {
             if paused { stopDevices() } else { refresh() }
         }
     }
+    var autoFocus: Bool = false {
+        didSet { defaults.set(autoFocus, forKey: "autoFocus") }
+    }
     private(set) var bindings: Bindings
     private(set) var radioState: Bluetooth.State = .off
     private(set) var transmitters: [Bluetooth.Transmitter] = []
@@ -142,6 +145,7 @@ final class Hub {
         transmitter = defaults.string(forKey: "transmitter") ?? ""
         pace = Pace(rawValue: defaults.integer(forKey: "pace")) ?? .normal
         paused = defaults.bool(forKey: "paused")
+        autoFocus = defaults.bool(forKey: "autoFocus")
         if let data = defaults.data(forKey: "shortcuts"),
             let decoded = try? JSONDecoder().decode([TapAction: Shortcut].self, from: data)
         {
@@ -286,6 +290,10 @@ final class Hub {
             guard let self, self.taps != count else { return }
             self.taps = count
             if count > 0 { self.result = nil }
+        }
+        input.prepareFocus = { [weak self] in
+            guard let self, self.autoFocus else { return }
+            InputFocus.focusBestInput()
         }
         input.onResult = { [weak self] gesture, focus in
             guard let self else { return }

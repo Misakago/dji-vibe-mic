@@ -185,6 +185,10 @@ private struct Devices: View {
                     }
                 }
                 Toggle("登录时打开", isOn: $hub.openAtLogin)
+                Toggle("自动聚焦输入框", isOn: $hub.autoFocus)
+                Text("触发前用辅助功能找到当前应用最可能的输入框并聚焦，无需先点鼠标。仅读取角色与位置，不读内容；纯自绘界面会跳过。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 UpdateRow(hub: hub)
             } footer: {
                 if hub.update.driverChanges && hub.update.phase == .found {

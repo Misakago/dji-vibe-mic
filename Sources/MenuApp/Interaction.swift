@@ -17,6 +17,7 @@ final class Interaction {
 
     enum Source { case bluetooth, usb, preview }
     var canSend: () -> Bool = { false }
+    var prepareFocus: () -> Void = {}
     var onProgress: (Int) -> Void = { _ in }
     var onResult: (TapAction, Focus?) -> Void = { _, _ in }
 
@@ -55,6 +56,7 @@ final class Interaction {
     private func progress(_ clicks: Clicks, first: Bool, arrived: Int) {
         if first, clicks.isDown {
             previewOnly = lastSource == .preview || !canSend()
+            if !previewOnly { prepareFocus() }
             focus = previewOnly ? nil : Focus.current(since: arrived)
         }
         onProgress(clicks.count + (clicks.isDown ? 1 : 0))
