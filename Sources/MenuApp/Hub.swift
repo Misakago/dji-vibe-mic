@@ -76,6 +76,16 @@ final class Hub {
             reconnect()
         }
     }
+    var directUSBInput: Bool {
+        didSet {
+            guard directUSBInput != oldValue else { return }
+            defaults.set(directUSBInput, forKey: "directUSBInput")
+            if directUSBInput { dictationOnly = true }
+            reconnect()
+        }
+    }
+    var usesDirectUSBInput: Bool { preference == .usb && directUSBInput && dictationOnly }
+
     var transmitter: String {
         didSet {
             guard transmitter != oldValue else { return }
@@ -99,6 +109,7 @@ final class Hub {
         didSet {
             guard oldValue != dictationOnly else { return }
             defaults.set(dictationOnly, forKey: "dictationOnly")
+            if !dictationOnly { directUSBInput = false }
             modeChanged()
             if requiresCalibration { guideCalibration() }
         }
@@ -423,6 +434,7 @@ final class Hub {
         protectPlayback = defaults.object(forKey: "protectPlayback") as? Bool ?? true
         defaults.removeObject(forKey: "quickStart") // Retired in 1.0.3. Never migrate it to Dictation Only.
         dictationOnly = defaults.bool(forKey: "dictationOnly")
+        directUSBInput = defaults.bool(forKey: "directUSBInput")
         order = initial
         defaults.set(initial.stored, forKey: "beatOrder")
         input.setOrder(initial)
@@ -443,6 +455,9 @@ final class Hub {
     }
 
     var hasAudioPath: Bool {
+        if usesDirectUSBInput {
+            return link == .usb && usbAttached && audio.receiver != nil
+        }
         guard audioError == nil, audio.inputReady else { return false }
         switch link {
         case .bluetooth: return audio.bluetoothAvailable
@@ -488,6 +503,7 @@ final class Hub {
     // calibration and shortcut permissions. Diagnostics report actual use.
     private var microphoneReady: Bool {
         guard !paused, !suspended, !reloadingAudio, audioError == nil else { return false }
+        if usesDirectUSBInput { return hasAudioPath }
         return audio.availableRoute(
             preference: preference, bluetoothLive: link == .bluetooth, usbAttached: receiverAudioCandidate,
             microphoneAllowed: microphoneAllowed) != nil
@@ -1008,7 +1024,7 @@ final class Hub {
         var desired = audio.route(
             preference: preference, bluetoothLive: link == .bluetooth,
             usbAttached: receiverAudioCandidate, microphoneAllowed: microphoneAllowed,
-            enabled: monitoring)
+            enabled: monitoring && !usesDirectUSBInput)
         if let failedRoute {
             if desired == failedRoute && uptimeMS() < retryAudioAt {
                 desired = nil
@@ -1191,8 +1207,8 @@ final class Hub {
             battery.previewCharge()
         }
 
-        func previewReceiver(_ inventory: USB.Inventory, audioName: String = "Wireless Mic Rx") {
-            previewDevice()
+        func previewReceiver(_ inventory: USB.Inventory, audioName: String = "Wireless Mic Rx", virtualMic: Bool = true) {
+            if virtualMic { previewDevice() } else { audio = .init() }
             if usbInventory != inventory { checkedReceiver = nil }
             usbInventory = inventory
             usbState = inventory.attached ? .live : .waiting
