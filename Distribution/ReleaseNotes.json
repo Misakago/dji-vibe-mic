@@ -1,10 +1,10 @@
 {
-  "version": "2.0.2",
+  "version": "2.0.3",
   "notes": {
-    "en": "Practice now counts only presses that begin after you enter. After a Bluetooth interruption, the app discards expired audio and ignores presses received during recovery. Double-tap shortcuts recheck the dictation session and focus before the second tap. The virtual mic driver remains at 2.1.3.",
-    "zh-Hans": "「试按」只识别进入后新按下的实体按键。蓝牙中断后，应用会丢弃过期音频，忽略恢复期间的按键。双击修饰键快捷键在第二次按下前会重新确认听写会话和窗口焦点。虚拟麦克风驱动保持 2.1.3。",
-    "zh-Hant": "「試按」只辨識進入後才按下的實體按鍵。藍牙中斷後，應用程式會捨棄過期音訊，忽略恢復期間的按鍵。連按兩次修飾鍵的快速鍵會在第二次按下前重新確認聽寫工作階段與視窗焦點。虛擬麥克風驅動程式維持 2.1.3。",
-    "ja": "「試し押し」では画面を開いた後に押した実機のボタンだけを認識します。Bluetooth 通信が途切れた際は、古い音声と復旧中のボタン入力を破棄します。修飾キーを 2 回押すショートカットでは、2 回目の入力前に音声入力の状態とウインドウのフォーカスを再確認します。仮想マイクドライバは 2.1.3 のままです。",
-    "ko": "연습 화면을 연 뒤에 누른 실제 버튼만 인식합니다. Bluetooth 연결이 끊기면 오래된 오디오를 버리고 복구 중에 누른 버튼을 무시합니다. 보조 키를 두 번 누르는 단축키는 두 번째 입력 전에 받아쓰기 세션과 창 포커스를 다시 확인합니다. 가상 마이크 드라이버는 2.1.3으로 유지됩니다."
+    "en": "Bluetooth presses that arrive before an action lights up no longer confirm it, even if the rest of the report arrives later. Your saved calibration still works. The app now recognizes the DJI Mic 3 TX Bluetooth name. Button and audio support for Mic 3 remain unconfirmed.",
+    "zh-Hans": "蓝牙按键在目标动作亮起前就已到达时，即使后续数据延迟，也不会误选该动作。已保存的校准仍然有效。新增 DJI Mic 3 TX 蓝牙名称识别，Mic 3 的按键和音频支持仍待验证。",
+    "zh-Hant": "若藍牙按鍵訊號在目標動作亮起前就已送達，即使後續資料延遲，也不會誤選該動作。已儲存的校準仍然有效。新增 DJI Mic 3 TX 藍牙名稱辨識，Mic 3 的按鍵與音訊支援仍待驗證。",
+    "ja": "Bluetooth で項目が光る前に届いたボタン入力は、後続のデータが遅れてもその項目の決定には使われません。保存済みの調整値はそのまま使えます。DJI Mic 3 TX の Bluetooth 名を認識できるようになりました。Mic 3 のボタンと音声の動作は未確認です。",
+    "ko": "Bluetooth 버튼 신호가 항목이 켜지기 전에 도착하면 나머지 데이터가 늦게 도착해도 해당 항목이 선택되지 않습니다. 저장된 보정값은 그대로 사용할 수 있습니다. DJI Mic 3 TX의 Bluetooth 이름을 인식하도록 추가했습니다. Mic 3의 버튼 및 오디오 작동은 아직 확인되지 않았습니다."
   }
 }
