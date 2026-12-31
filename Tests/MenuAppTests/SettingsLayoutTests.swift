@@ -1,4 +1,5 @@
 import AppKit
+import RemoteCore
 import SwiftUI
 import Testing
 @testable import MenuApp
@@ -34,6 +35,9 @@ import Testing
     let shortcuts = measure()
     hub.editing = .dictate
     #expect(measure() == shortcuts)
+    hub.pendingModifier = Shortcut(63)
+    #expect(measure() == shortcuts)
+    hub.pendingModifier = nil
     hub.shortcutIssue = "Invalid shortcut"
     #expect(measure() == shortcuts)
     hub.section = .device

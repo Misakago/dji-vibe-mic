@@ -7,7 +7,8 @@ import Testing
     #expect(DictationCheck.canAutomate(.standard(.dictate)))
     #expect(DictationCheck.canAutomate(Shortcut(1, [.maskControl, .maskAlternate])))
     for shortcut in [Shortcut.standard(.send), .standard(.undo), Shortcut(36, [.maskAlternate, .maskControl]),
-                     Shortcut(63), Shortcut(12, .maskCommand), Shortcut(51), Shortcut(2)] {
+                     Shortcut(63), Shortcut(63, doubleTap: true), Shortcut(55, doubleTap: true),
+                     Shortcut(12, .maskCommand), Shortcut(51), Shortcut(2)] {
         #expect(!DictationCheck.canAutomate(shortcut))
     }
 }

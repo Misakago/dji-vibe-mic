@@ -66,7 +66,9 @@
 "请按下快捷键，按 Esc 取消" = "Press a shortcut or Esc to cancel";
 "点击录入，Esc 取消" = "Click to record. Press Esc to cancel.";
 "配对键" = "Pairing button";
-"按下组合键，或轻点一个修饰键。按 Esc 取消。" = "Press a key combination or tap a modifier. Press Esc to cancel.";
+"按下组合键，或轻点修饰键一至两次。按 Esc 取消。" = "Press a key combination, or tap a modifier once or twice. Press Esc to cancel.";
+"再按一次 %@ 设为双击，否则保存单击。" = "Tap %@ again for double-tap, or wait for single-tap.";
+"连按两次 %@" = "Double-tap %@";
 "点击右侧快捷键更改。请将 Codex「全局听写 → 单击快捷键」也设为 %@。" = "Click a shortcut to change it. In Codex, set Global dictation → Single-tap shortcut to %@.";
 "节拍顺序" = "Beat order";
 "高亮颜色" = "Highlight color";

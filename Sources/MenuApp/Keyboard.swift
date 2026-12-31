@@ -6,14 +6,13 @@ import RemoteCore
 extension Shortcut {
     var keycaps: [String] {
         if standalone != nil {
-            return [
-                [
-                    54: localized("右 ⌘"), 55: localized("左 ⌘"), 56: localized("左 ⇧"),
-                    58: localized("左 ⌥"), 59: localized("左 ⌃"),
-                    60: localized("右 ⇧"), 61: localized("右 ⌥"), 62: localized("右 ⌃"),
-                    63: "fn",
-                ][key] ?? "fn"
-            ]
+            let label = [
+                54: localized("右 ⌘"), 55: localized("左 ⌘"), 56: localized("左 ⇧"),
+                58: localized("左 ⌥"), 59: localized("左 ⌃"),
+                60: localized("右 ⇧"), 61: localized("右 ⌥"), 62: localized("右 ⌃"),
+                63: "fn",
+            ][key] ?? "fn"
+            return [doubleTap ? "\(label) ×2" : label]
         }
         var caps: [String] = []
         if flags.contains(.maskControl) { caps.append("⌃") }
@@ -34,6 +33,9 @@ extension Shortcut {
     /// VoiceOver should pronounce a shortcut even when its punctuation
     /// setting skips the modifier glyphs or the Return arrow.
     var spoken: String {
+        if standalone != nil, doubleTap {
+            return localized("连按两次 \(Shortcut(key).spoken)")
+        }
         let names: [Character: String] = [
             "⌃": "Control", "⌥": "Option", "⇧": "Shift", "⌘": "Command", "↩": "Return", "⌤": "Enter",
             "⇥": "Tab", "⌫": "Delete", "⌦": localized("向前删除"), "↖": "Home", "↘": "End",
@@ -168,6 +170,36 @@ struct Focus {
         }
     }
 
+    // Track in-flight double-tap modifier playback so a modifier press is
+    // always released even on cancellation or shutdown, and never overlaps.
+    static let doubleTapDelays = (firstUp: 28, secondDown: 120, secondUp: 148)
+    private static var pendingRelease: CGEvent?
+    private static var pendingDoubleTap: Task<Void, Never>?
+
+    static func releasePendingKeys() {
+        pendingDoubleTap?.cancel()
+        pendingDoubleTap = nil
+        if let release = pendingRelease {
+            pendingRelease = nil
+            release.timestamp = mach_absolute_time()
+            release.post(tap: .cghidEventTap)
+        }
+    }
+
+    /// Verify no unrelated input occurred between the first and second tap.
+    /// Our own first down/up pair can advance flagsChanged by at most 2.
+    static func allowsSecondTap(initial: [UInt32], current: [UInt32]) -> Bool {
+        guard initial.count == interactions.count, current.count == interactions.count else { return false }
+        for (index, eventType) in interactions.enumerated() {
+            if eventType == .flagsChanged {
+                if current[index] &- initial[index] > 2 { return false }
+            } else if current[index] != initial[index] {
+                return false
+            }
+        }
+        return true
+    }
+
     /// Only the settings window can initiate this test. Never target an editor.
     static func postTest(_ shortcut: Shortcut, in window: NSWindow?) -> Bool {
         guard DictationCheck.canAutomate(shortcut), authorized else { return false }
@@ -203,6 +235,51 @@ struct Focus {
         guard Self.activity() == inputStamp else { return .activity }
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return .window }
         guard uptimeMS() - started < 100 else { return .expired }
+        if shortcut.standalone != nil, shortcut.doubleTap, sequence.count == 4 {
+            guard Self.pendingDoubleTap == nil else { return .activity }
+            let baseStamp = Self.activity()
+            let (down1, up1, down2, up2) = (sequence[0], sequence[1], sequence[2], sequence[3])
+            Self.pendingRelease = up1
+            down1.timestamp = mach_absolute_time()
+            down1.post(tap: .cghidEventTap)
+            let targetPID = pid
+            let targetWindow = window
+            Self.pendingDoubleTap = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(Self.doubleTapDelays.firstUp))
+                // Always release the first press even if focus changed or cancelled.
+                if Self.pendingRelease === up1 {
+                    Self.pendingRelease = nil
+                    up1.timestamp = mach_absolute_time()
+                    up1.post(tap: .cghidEventTap)
+                }
+                guard !Task.isCancelled else { Self.pendingDoubleTap = nil; return }
+                let gap = Self.doubleTapDelays.secondDown - Self.doubleTapDelays.firstUp
+                try? await Task.sleep(for: .milliseconds(gap))
+                guard !Task.isCancelled, Self.authorized, !IsSecureEventInputEnabled(),
+                    NSWorkspace.shared.frontmostApplication?.processIdentifier == targetPID,
+                    CGEventSource.flagsState(.combinedSessionState)
+                        .intersection(Shortcut.mask.union(.maskSecondaryFn)).isEmpty,
+                    Self.allowsSecondTap(initial: baseStamp, current: Self.activity())
+                else { Self.pendingDoubleTap = nil; return }
+                let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                guard Self.foregroundWindow(pid: targetPID, windows: list as? [[String: Any]] ?? []) == targetWindow else {
+                    Self.pendingDoubleTap = nil
+                    return
+                }
+                Self.pendingRelease = up2
+                down2.timestamp = mach_absolute_time()
+                down2.post(tap: .cghidEventTap)
+                let hold = Self.doubleTapDelays.secondUp - Self.doubleTapDelays.secondDown
+                try? await Task.sleep(for: .milliseconds(hold))
+                if Self.pendingRelease === up2 {
+                    Self.pendingRelease = nil
+                    up2.timestamp = mach_absolute_time()
+                    up2.post(tap: .cghidEventTap)
+                }
+                Self.pendingDoubleTap = nil
+            }
+            return .posted
+        }
         for event in sequence { event.post(tap: .cghidEventTap) }
         return .posted
     }

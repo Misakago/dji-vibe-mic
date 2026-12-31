@@ -181,6 +181,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         menu?.stop()
         Focus.releaseTestKeys()
+        Focus.releasePendingKeys()
         hub.stop()
     }
 }

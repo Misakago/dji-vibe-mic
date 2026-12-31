@@ -377,7 +377,13 @@ final class Hub {
         codex = .inspect(audio)
     }
     var resultIndex = 0
-    var editing: TapAction? { didSet { input.cancel() } }
+    var editing: TapAction? {
+        didSet {
+            input.cancel()
+            pendingModifier = nil
+        }
+    }
+    var pendingModifier: Shortcut?
     var shortcutIssue: String?
     var section: Section {
         didSet {
@@ -1047,6 +1053,7 @@ final class Hub {
     }
 
     func save(_ shortcut: Shortcut, for gesture: TapAction) {
+        pendingModifier = nil
         guard shortcut.valid else { shortcutIssue = localized("字母或数字请配合修饰键使用。"); return }
         guard bindings.assign(shortcut, to: gesture) else {
             shortcutIssue = localized("另一个动作已使用此快捷键。"); return

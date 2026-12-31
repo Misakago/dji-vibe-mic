@@ -3,6 +3,7 @@ import CoreGraphics
 public struct Shortcut: Codable, Hashable, Sendable {
     public let key: CGKeyCode
     public let modifiers: UInt64
+    public let doubleTap: Bool
 
     public static let mask: CGEventFlags = [.maskControl, .maskAlternate, .maskShift, .maskCommand]
     public static let modifierKeys: [(CGKeyCode, CGEventFlags)] = [
@@ -10,9 +11,28 @@ public struct Shortcut: Codable, Hashable, Sendable {
         (62, .maskControl), (61, .maskAlternate), (60, .maskShift), (54, .maskCommand), (63, .maskSecondaryFn),
     ]
 
-    public init(_ key: CGKeyCode, _ flags: CGEventFlags = []) {
+    private enum CodingKeys: String, CodingKey {
+        case key, modifiers, doubleTap
+    }
+
+    public init(_ key: CGKeyCode, _ flags: CGEventFlags = [], doubleTap: Bool = false) {
         self.key = key
         modifiers = flags.intersection(Self.mask).rawValue
+        self.doubleTap = doubleTap
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        key = try container.decode(CGKeyCode.self, forKey: .key)
+        modifiers = try container.decode(UInt64.self, forKey: .modifiers)
+        doubleTap = try container.decodeIfPresent(Bool.self, forKey: .doubleTap) ?? false
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(key, forKey: .key)
+        try container.encode(modifiers, forKey: .modifiers)
+        if doubleTap { try container.encode(true, forKey: .doubleTap) }
     }
 
     public var flags: CGEventFlags { CGEventFlags(rawValue: modifiers) }
@@ -29,6 +49,7 @@ public struct Shortcut: Codable, Hashable, Sendable {
     public var valid: Bool {
         guard key < 128, key != 57, flags.isSubset(of: Self.mask) else { return false }
         if standalone != nil { return flags.isEmpty }
+        if doubleTap { return false }
         // Literal characters must not leak into the editor by a stray unmodified tap.
         let special: Set<UInt16> = [
             36, 48, 49, 51, 53, 64, 71, 76, 79, 80, 90, 96, 97, 98, 99, 100, 101,
@@ -49,10 +70,11 @@ public struct Shortcut: Codable, Hashable, Sendable {
     public var strokes: [Stroke] {
         guard valid else { return [] }
         if let standalone {
-            return [
+            let single = [
                 Stroke(key: key, pressed: true, flags: standalone, modifier: true),
                 Stroke(key: key, pressed: false, flags: [], modifier: true),
             ]
+            return doubleTap ? single + single : single
         }
         let chord = Self.modifierKeys.prefix(4).filter { flags.contains($0.1) }
         var pressed: CGEventFlags = []

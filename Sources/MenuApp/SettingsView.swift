@@ -447,8 +447,10 @@ private struct Shortcuts: View {
                     .accessibilityHidden(!showHint)
                     if let issue = hub.shortcutIssue {
                         Label(issue, systemImage: "exclamationmark.triangle").foregroundStyle(.primary)
+                    } else if let pending = hub.pendingModifier {
+                        Text(localized("再按一次 \(pending.keycaps.joined()) 设为双击，否则保存单击。"))
                     } else if hub.editing != nil {
-                        Text("按下组合键，或轻点一个修饰键。按 Esc 取消。")
+                        Text("按下组合键，或轻点修饰键一至两次。按 Esc 取消。")
                     }
                 }
                 .frame(minHeight: 32, alignment: .topLeading)
@@ -488,6 +490,13 @@ private struct Shortcuts: View {
         .background(KeyRecorder(hub: hub, recording: hub.editing))
         .onChange(of: hub.shortcutIssue) { _, issue in
             if let issue { AccessibilityNotification.Announcement(issue).post() }
+        }
+        .onChange(of: hub.pendingModifier) { _, pending in
+            if let pending {
+                AccessibilityNotification.Announcement(
+                    localized("再按一次 \(pending.keycaps.joined()) 设为双击，否则保存单击。")
+                ).post()
+            }
         }
     }
 }
