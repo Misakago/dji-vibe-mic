@@ -1,0 +1,35 @@
+---
+name: Feature or interaction · 功能与交互提案
+description: Feature or interaction · 功能与交互提案 · English / 中文
+labels:
+- enhancement
+body:
+- type: markdown
+  attributes:
+    value: "[macOS Mic Mini reference / 统一交互规范](https://github.com/Misakago/dji-vibe-mic/blob/main/Docs/Interaction.md)
+      · Use Practice or a blank local document. No audio, transcripts, identifiers,
+      packets or raw logs. 请在试按或空白文稿中测试，勿上传录音、转写、标识符、数据包或日志。"
+- type: textarea
+  id: detail0
+  attributes:
+    label: Use case, platforms and devices / 场景、平台和机型
+  validations:
+    required: true
+- type: textarea
+  id: detail1
+  attributes:
+    label: Current macOS Mic Mini behavior / 当前 Mac 一代 Mini 行为
+  validations:
+    required: true
+- type: textarea
+  id: detail2
+  attributes:
+    label: Proposed sequence, feedback and cancellation / 操作、反馈与取消
+  validations:
+    required: true
+- type: textarea
+  id: detail3
+  attributes:
+    label: Shared tests and reasons for any differences / 共用测试和差异原因
+  validations:
+    required: true

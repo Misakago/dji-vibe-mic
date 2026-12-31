@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Device observations · 机型实测
+    url: https://github.com/Misakago/dji-vibe-mic/issues/5
+    about: Share short observations in the existing device thread.
+  - name: Windows USB · 接收器
+    url: https://github.com/Misakago/dji-vibe-mic/issues/6
+    about: Coordinate receiver work and Practice tests.
+  - name: Windows Bluetooth · 蓝牙直连
+    url: https://github.com/Misakago/dji-vibe-mic/issues/7
+    about: Coordinate direct Bluetooth experiments.

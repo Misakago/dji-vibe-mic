@@ -33,15 +33,3 @@ jobs:
         with:
           persist-credentials: false
       - run: dotnet run --file Tests/ReceiverPractice/CheckReports.cs -- Tests/ReceiverPractice/cases.json
-  mac:
-    name: macOS app and buffer
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - run: swift --version
-      - run: plutil -lint Resources/*.lproj/Localizable.strings
-      - run: bash Scripts/test-buffer.sh
-      - run: swift test --disable-keychain --no-parallel

@@ -1,0 +1,29 @@
+---
+name: Bug report · 问题反馈
+description: Bug report · 问题反馈 · English / 中文
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: "[macOS Mic Mini reference / 统一交互规范](https://github.com/Misakago/dji-vibe-mic/blob/main/Docs/Interaction.md)
+      · Use Practice or a blank local document. No audio, transcripts, identifiers,
+      packets or raw logs. 请在试按或空白文稿中测试，勿上传录音、转写、标识符、数据包或日志。"
+- type: textarea
+  id: detail0
+  attributes:
+    label: OS, app version and device / 系统、版本和机型
+  validations:
+    required: true
+- type: textarea
+  id: detail1
+  attributes:
+    label: Steps to reproduce / 复现步骤
+  validations:
+    required: true
+- type: textarea
+  id: detail2
+  attributes:
+    label: Expected and actual behavior / 预期与实际结果
+  validations:
+    required: true

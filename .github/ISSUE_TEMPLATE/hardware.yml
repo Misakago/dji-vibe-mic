@@ -1,0 +1,35 @@
+---
+name: Hardware test · 设备兼容性
+description: Hardware test · 设备兼容性 · English / 中文
+labels:
+- hardware test
+body:
+- type: markdown
+  attributes:
+    value: "[macOS Mic Mini reference / 统一交互规范](https://github.com/Misakago/dji-vibe-mic/blob/main/Docs/Interaction.md)
+      · Use Practice or a blank local document. No audio, transcripts, identifiers,
+      packets or raw logs. 请在试按或空白文稿中测试，勿上传录音、转写、标识符、数据包或日志。"
+- type: textarea
+  id: detail0
+  attributes:
+    label: Transmitter, firmware if known, OS and app version / 发射器、固件、系统和版本
+  validations:
+    required: true
+- type: textarea
+  id: detail1
+  attributes:
+    label: USB receiver and channel mode or direct Bluetooth / 接收器与声道或蓝牙直连
+  validations:
+    required: true
+- type: textarea
+  id: detail2
+  attributes:
+    label: Practice pulse count on press, release and reconnect / 短按、松开与重连后的试按结果
+  validations:
+    required: true
+- type: textarea
+  id: detail3
+  attributes:
+    label: Audio, isolation and playback volume or untested / 声音、隔离、音量或未测试
+  validations:
+    required: true
