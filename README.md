@@ -69,6 +69,8 @@ In **Device**, allow **Accessibility** to send shortcuts. Use **Practice** to tr
 | Beat 2 | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
 | Beat 3 | ⌘Z | Undo the editor’s last operation. |
 
+To record a shortcut such as **fn ×2**, tap the same modifier twice on your keyboard. Keep using the mic button as usual.
+
 The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts → Beat order**. Upgrading keeps your current order. Shortcuts stay with their actions.
 
 **Shortcuts → Dictation Only** is optional and off by default. Press once to start and once to stop. This skips the selector, Send, Undo and beat calibration. Avoid rapid double presses in either mode.
