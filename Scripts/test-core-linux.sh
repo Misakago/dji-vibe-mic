@@ -23,6 +23,7 @@ struct Focus {
     static func current(since: Int?, blocked: (DeliveryStatus) -> Void) -> Focus? {
         fatalError("Unexpected focus access during replay")
     }
+    static func releasePendingKeys() {}
 }
 SWIFT
 

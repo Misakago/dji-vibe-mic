@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 import RemoteCore
 @testable import MenuApp
@@ -190,4 +191,344 @@ import RemoteCore
     }
     focusLoss.clear()
     #expect(focusLoss.handleTimeout(generation: optGen) == .ignore)
+}
+
+@MainActor private final class FakeDoubleTap {
+    struct RecordedEvent: Equatable {
+        let type: CGEventType
+        let keyCode: Int64
+        let flags: CGEventFlags
+    }
+
+    var time = 1000
+    var sleepCount = 0
+    var events: [RecordedEvent] = []
+    var onSleep: (@MainActor (Int) async -> Void)?
+    let pid: pid_t = 23
+    let window: CGWindowID = 42
+    let stamp: [UInt32] = [1, 0, 0, 0, 0, 10, 0]
+
+    var focus: Focus { Focus(pid: pid, window: window, inputStamp: stamp) }
+
+    func playback() -> Focus.Playback {
+        Focus.Playback(
+            now: { self.time },
+            sleep: { ms in
+                self.sleepCount += 1
+                self.time += ms
+                await self.onSleep?(self.sleepCount)
+            },
+            current: { _ in self.focus },
+            authorized: { true },
+            secureInput: { false },
+            activity: { self.stamp },
+            frontmostPID: { self.pid },
+            modifiersEmpty: { true },
+            foregroundWindow: { _ in self.window },
+            post: { event in
+                self.events.append(
+                    RecordedEvent(
+                        type: event.type,
+                        keyCode: event.getIntegerValueField(.keyboardEventKeycode),
+                        flags: event.flags))
+            })
+    }
+}
+
+@MainActor private func makeDoubleTapHub(
+    fake: FakeDoubleTap,
+    stopSession: DictationSession? = nil
+) throws -> (domain: String, defaults: UserDefaults, hub: Hub, input: Interaction, blocked: () -> Int) {
+    let domain = "doubletap." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    CalibrationProfile(transmitter: "unit", pace: .normal, defaults: defaults).save(550, in: defaults)
+    let input = Interaction(now: { fake.time })
+    let hub = Hub(defaults: defaults, input: input)
+    hub.save(Shortcut(63, doubleTap: true), for: .dictate)
+    hub.previewDevice()
+    hub.readAccess = { .allowed }
+    hub.prepareControls(readSession: { _ in stopSession })
+    input.captureFocus = { _, _ in fake.focus }
+    input.directDictation = { stopSession.map { .stop($0) } }
+    hub.setControlLink(.bluetooth, transmitter: "unit")
+    var blocked = 0
+    hub.displayBlocked = { blocked += 1 }
+    hub.selectorVisible = { true }
+    hub.sendShortcut = { focus, shortcut, completion in
+        focus.send(shortcut, playback: fake.playback(), completion: completion)
+    }
+    return (domain, defaults, hub, input, { blocked })
+}
+
+@MainActor private func sendBluetoothStopPress(
+    input: Interaction, fake: FakeDoubleTap, tick: inout Int, idleBefore: Int = 12,
+    triggered: () -> Bool = { false }
+) {
+    for _ in 0..<idleBefore {
+        fake.time += Clicks.reportMS
+        tick += Clicks.reportMS
+        input.receive(.button(pressed: false, milliseconds: tick), arrived: fake.time)
+    }
+    fake.time += Clicks.reportMS
+    tick += Clicks.reportMS
+    input.receive(.button(pressed: true, milliseconds: tick), arrived: fake.time)
+    for _ in 0..<5 {
+        if triggered() { break }
+        fake.time += Clicks.reportMS
+        tick += Clicks.reportMS
+        input.receive(.button(pressed: false, milliseconds: tick), arrived: fake.time)
+    }
+}
+
+@MainActor private func testDictationSession(client: Int32 = 8, device: UInt32 = 9, bar: UInt32 = 41) -> DictationSession {
+    DictationSession(client: client, device: device, sample: DictationSample(bar: bar, input: .virtual, running: true))!
+}
+
+@MainActor private func waitForDelivery(_ hub: Hub, fake: FakeDoubleTap, _ condition: @MainActor () -> Bool) async {
+    for _ in 0..<50 {
+        if condition() { return }
+        await Task.yield()
+    }
+    Issue.record("Timed out waiting for double-tap delivery (lastDelivery=\(hub.lastDelivery), events=\(fake.events.count))")
+}
+
+@MainActor @Test func doubleTapNormalPlaybackPostsBothPairsAndRecordsPost() async throws {
+    defer { Focus.releasePendingKeys() }
+    let fake = FakeDoubleTap()
+    let session = testDictationSession()
+    let env = try makeDoubleTapHub(fake: fake, stopSession: session)
+    defer { env.defaults.removePersistentDomain(forName: env.domain) }
+
+    var started = false
+    var done = false
+    var sawFirstDownOnly = false
+    fake.onSleep = { step in
+        if step == 1 {
+            // Hub must not report .posted before the second tap finishes.
+            sawFirstDownOnly = env.hub.lastDelivery == .none && fake.events.count == 1
+        }
+    }
+    let originalSend = env.hub.sendShortcut
+    env.hub.sendShortcut = { focus, shortcut, completion in
+        started = true
+        originalSend(focus, shortcut) { status in
+            completion(status)
+            done = true
+        }
+    }
+
+    var tick = 0
+    sendBluetoothStopPress(input: env.input, fake: fake, tick: &tick, triggered: { started })
+    await waitForDelivery(env.hub, fake: fake) { done }
+
+    #expect(sawFirstDownOnly)
+    #expect(fake.events == [
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+    ])
+    #expect(env.hub.lastDelivery == .posted)
+    #expect(env.hub.withheld == 0)
+    #expect(env.blocked() == 0)
+
+    // Verify didPost() recorded the stop session after the second tap finished.
+    var retryDelivered = false
+    env.hub.sendShortcut = { _, _, _ in retryDelivered = true }
+    sendBluetoothStopPress(input: env.input, fake: fake, tick: &tick, idleBefore: 2)
+    #expect(!retryDelivered)
+}
+
+@MainActor @Test func doubleTapStallDuringGapPostsOnlyFirstPairAndReportsExpiry() async throws {
+    defer { Focus.releasePendingKeys() }
+    let fake = FakeDoubleTap()
+    var sawPendingDuringGap = false
+    let session = testDictationSession()
+    let env = try makeDoubleTapHub(fake: fake, stopSession: session)
+    defer { env.defaults.removePersistentDomain(forName: env.domain) }
+
+    fake.onSleep = { step in
+        if step == 2 {
+            sawPendingDuringGap = env.hub.lastDelivery == .none && fake.events.count == 2
+            // Simulate a 1-second main actor stall between first up and second down.
+            fake.time += 1000
+        }
+    }
+
+    var started = false
+    var done = false
+    let originalSend = env.hub.sendShortcut
+    env.hub.sendShortcut = { focus, shortcut, completion in
+        started = true
+        originalSend(focus, shortcut) { status in
+            completion(status)
+            done = true
+        }
+    }
+
+    var tick = 0
+    sendBluetoothStopPress(input: env.input, fake: fake, tick: &tick, triggered: { started })
+    await waitForDelivery(env.hub, fake: fake) { done }
+
+    #expect(sawPendingDuringGap)
+    #expect(fake.events == [
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+    ])
+    #expect(env.hub.lastDelivery == .expired)
+    #expect(env.hub.withheld == 1)
+    #expect(env.blocked() == 1)
+
+    // Verify didPost() was NOT called, so a retry for the same stop session proceeds.
+    var retryDelivered = false
+    env.hub.sendShortcut = { _, _, completion in
+        retryDelivered = true
+        completion(.posted)
+    }
+    sendBluetoothStopPress(input: env.input, fake: fake, tick: &tick, idleBefore: 2)
+    #expect(retryDelivered)
+}
+
+@MainActor @Test func doubleTapDisconnectDuringGapCancelsAndReportsInterrupted() async throws {
+    defer { Focus.releasePendingKeys() }
+    let fake = FakeDoubleTap()
+    let env = try makeDoubleTapHub(fake: fake)
+    defer { env.defaults.removePersistentDomain(forName: env.domain) }
+
+    var completions: [DeliveryStatus] = []
+    let originalSend = env.hub.sendShortcut
+    env.hub.sendShortcut = { focus, shortcut, completion in
+        originalSend(focus, shortcut) { status in
+            completions.append(status)
+            completion(status)
+        }
+    }
+
+    fake.onSleep = { step in
+        if step == 2 {
+            #expect(fake.events.count == 2)
+            #expect(env.hub.lastDelivery == .none)
+            // Losing the receiver during the gap must cancel playback and report interruption immediately.
+            env.hub.setControlLink(nil, transmitter: nil)
+            #expect(env.hub.lastDelivery == .interrupted)
+            #expect(env.hub.withheld == 1)
+            #expect(env.blocked() == 1)
+        }
+    }
+
+    env.input.onResult(.dictate, fake.focus)
+    await waitForDelivery(env.hub, fake: fake) { !completions.isEmpty }
+    // Give the cancelled task extra turns to ensure it does not post a second tap or double-complete.
+    for _ in 0..<10 { await Task.yield() }
+
+    #expect(fake.events == [
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+    ])
+    #expect(completions == [.interrupted])
+    #expect(env.hub.lastDelivery == .interrupted)
+    #expect(env.hub.withheld == 1)
+    #expect(env.blocked() == 1)
+}
+
+@MainActor @Test func doubleTapBalancesOutstandingDownOnDisconnectOrStallBeforeFirstUp() async throws {
+    defer { Focus.releasePendingKeys() }
+
+    // Disconnect while down1 is still held.
+    let disconnectFake = FakeDoubleTap()
+    let disconnectEnv = try makeDoubleTapHub(fake: disconnectFake)
+    defer { disconnectEnv.defaults.removePersistentDomain(forName: disconnectEnv.domain) }
+    var disconnectStatuses: [DeliveryStatus] = []
+    let origDisconnect = disconnectEnv.hub.sendShortcut
+    disconnectEnv.hub.sendShortcut = { focus, shortcut, completion in
+        origDisconnect(focus, shortcut) { status in
+            disconnectStatuses.append(status)
+            completion(status)
+        }
+    }
+    disconnectFake.onSleep = { step in
+        if step == 1 {
+            #expect(disconnectFake.events.count == 1)
+            disconnectEnv.hub.setControlLink(nil, transmitter: nil)
+            #expect(disconnectFake.events.count == 2)
+            #expect(disconnectEnv.hub.lastDelivery == .interrupted)
+        }
+    }
+    disconnectEnv.input.onResult(.dictate, disconnectFake.focus)
+    await waitForDelivery(disconnectEnv.hub, fake: disconnectFake) { !disconnectStatuses.isEmpty }
+    for _ in 0..<10 { await Task.yield() }
+    #expect(disconnectFake.events == [
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+    ])
+    #expect(disconnectStatuses == [.interrupted])
+    #expect(disconnectEnv.hub.withheld == 1)
+
+    // 1-second stall before first up still releases down1 and skips down2.
+    let stallFake = FakeDoubleTap()
+    stallFake.onSleep = { step in
+        if step == 1 { stallFake.time += 1000 }
+    }
+    let stallEnv = try makeDoubleTapHub(fake: stallFake)
+    defer { stallEnv.defaults.removePersistentDomain(forName: stallEnv.domain) }
+    var stallStatuses: [DeliveryStatus] = []
+    let origStall = stallEnv.hub.sendShortcut
+    stallEnv.hub.sendShortcut = { focus, shortcut, completion in
+        origStall(focus, shortcut) { status in
+            stallStatuses.append(status)
+            completion(status)
+        }
+    }
+    stallEnv.input.onResult(.dictate, stallFake.focus)
+    await waitForDelivery(stallEnv.hub, fake: stallFake) { !stallStatuses.isEmpty }
+    #expect(stallFake.events == [
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+    ])
+    #expect(stallStatuses == [.expired])
+    #expect(stallEnv.hub.lastDelivery == .expired)
+    #expect(stallEnv.hub.withheld == 1)
+}
+
+@MainActor @Test func doubleTapConfirmedActionEmitsOneSequenceAndPracticeEmitsNone() async throws {
+    defer { Focus.releasePendingKeys() }
+
+    // One confirmed selector/dictate action emits exactly one full double-tap sequence.
+    let actionFake = FakeDoubleTap()
+    let actionEnv = try makeDoubleTapHub(fake: actionFake)
+    defer { actionEnv.defaults.removePersistentDomain(forName: actionEnv.domain) }
+    var actionCompletions: [DeliveryStatus] = []
+    let origAction = actionEnv.hub.sendShortcut
+    actionEnv.hub.sendShortcut = { focus, shortcut, completion in
+        origAction(focus, shortcut) { status in
+            actionCompletions.append(status)
+            completion(status)
+        }
+    }
+    actionEnv.input.onResult(.dictate, actionFake.focus)
+    await waitForDelivery(actionEnv.hub, fake: actionFake) { !actionCompletions.isEmpty }
+    #expect(actionFake.events == [
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+        .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
+        .init(type: .flagsChanged, keyCode: 63, flags: []),
+    ])
+    #expect(actionCompletions == [.posted])
+    #expect(actionEnv.hub.lastDelivery == .posted)
+
+    // In Practice mode, a confirmed action updates practice state and posts zero keyboard events.
+    let practiceFake = FakeDoubleTap()
+    let practiceEnv = try makeDoubleTapHub(fake: practiceFake)
+    defer { practiceEnv.defaults.removePersistentDomain(forName: practiceEnv.domain) }
+    practiceEnv.hub.section = .practice
+    var sendCalled = false
+    practiceEnv.hub.sendShortcut = { _, _, _ in sendCalled = true }
+    practiceEnv.input.onResult(.dictate, practiceFake.focus)
+    for _ in 0..<10 { await Task.yield() }
+    #expect(!sendCalled)
+    #expect(practiceFake.events.isEmpty)
+    #expect(practiceEnv.hub.result == .dictate)
+    #expect(practiceEnv.hub.resultIndex == 1)
+    #expect(practiceEnv.hub.lastDelivery == .none)
+    #expect(practiceEnv.hub.withheld == 0)
 }

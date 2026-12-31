@@ -64,6 +64,7 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
             "按下组合键，或轻点修饰键一至两次。按 Esc 取消。",
             "再按一次 %@ 设为双击，否则保存单击。",
             "连按两次 %@",
+            DeliveryStatus.interrupted.rawValue,
         ] {
             #expect(strings[key] != nil, "\(language): \(key)")
         }

@@ -14,6 +14,7 @@ enum DeliveryStatus: String {
     case expired = "按键已过期"
     case activity = "检测到键鼠操作"
     case window = "无法确认原窗口"
+    case interrupted = "发送已中断"
 
     var message: String {
         switch self {
@@ -24,6 +25,7 @@ enum DeliveryStatus: String {
         case .expired: localized("按键已过期")
         case .activity: localized("检测到键鼠操作")
         case .window: localized("无法确认原窗口")
+        case .interrupted: localized("发送已中断")
         case .none, .posted: localized("未发送")
         }
     }

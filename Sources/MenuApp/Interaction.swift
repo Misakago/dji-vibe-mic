@@ -45,10 +45,12 @@ final class Interaction {
     }
     var directDictation: () -> DirectPress? = { nil }
     private var direct: DirectPress?
+    private var pendingStop: DictationSession?
     private var lastStop: (session: DictationSession, time: Int)?
 
     var canSend: () -> Bool = { false }
     var captureFocus: (Int, (DeliveryStatus) -> Void) -> Focus? = { Focus.current(since: $0, blocked: $1) }
+    var releasePendingKeys: () -> Void = { Focus.releasePendingKeys() }
     private(set) var blockedReason: DeliveryStatus = .window
     var selectorVisible: () -> Bool = { true }
     var onBeat: (Beat?) -> Void = { _ in }
@@ -64,11 +66,22 @@ final class Interaction {
     // A posted toggle may take a moment to tear down the bar and input.
     // Do not block a retry if permission or focus prevented the first post.
     func didPost() {
-        if case .stop(let session) = direct { lastStop = (session, now()) }
+        if case .stop(let session) = direct {
+            lastStop = (session, now())
+            pendingStop = nil
+        } else if let session = pendingStop {
+            pendingStop = nil
+            lastStop = (session, now())
+        }
+    }
+
+    func didFailDelivery() {
+        pendingStop = nil
     }
 
     func captureEnded() {
         lastStop = nil
+        pendingStop = nil
         if case .stop = direct { cancel() }
     }
 
@@ -96,12 +109,14 @@ final class Interaction {
         self.pace = pace
         pending?.cancel()
         direct = nil
+        pendingStop = nil
         focus = nil
         radioStart = nil
         lastSource = nil
         timed = Clicks(pace: pace, order: order)
         radio = RadioClicks(pace: pace, bluetoothDelay: bluetoothDelay, order: order)
         beat = nil
+        releasePendingKeys()
         onProgress(0)
     }
 
@@ -110,12 +125,14 @@ final class Interaction {
         // cannot infer the quiet period from an already cancelled gesture.
         if isPending { quarantine(at: now(), pace: pace) }
         direct = nil
+        pendingStop = nil
         radioStart = nil
         if timed.deadline != nil { timed.interrupt(at: now()) }
         if radio.clicks.deadline != nil { radio.interrupt() }
         pending?.cancel()
         focus = nil
         beat = nil
+        releasePendingKeys()
         onProgress(0)
     }
 
@@ -169,6 +186,7 @@ final class Interaction {
             cancel()
             return
         }
+        if case .stop(let session) = direct { pendingStop = session } else { pendingStop = nil }
         beat = nil
         onProgress(0)
         onResult(gesture, previewOnly || !canSend() ? nil : focus)
