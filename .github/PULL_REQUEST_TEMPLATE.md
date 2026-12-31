@@ -1,6 +1,5 @@
 ## Change / 改动
-<!-- Agent guidance https://github.com/Misakago/dji-vibe-mic/blob/main/AGENTS.md
-Link the issue and name the base branch, platform, model and transport. -->
+<!-- Link the issue and name the base branch, platform, model and transport. -->
 
 ## macOS Mic Mini parity / 与一代 Mic Mini 对齐
 <!-- Compare with https://github.com/Misakago/dji-vibe-mic/blob/main/Docs/Interaction.md
@@ -20,5 +19,4 @@ Describe first press → feedback → confirmation or cancellation. For docs onl
 - [ ] Real hardware and synthetic results listed separately / 已区分真机与模拟
 - [ ] No private data, audio, transcripts, raw logs or identifiers / 已脱敏
 
-<!-- For shared behavior or fixture changes, list affected PRs and migration steps.
-Include test commands, skipped checks, risks and rollback. Link prior design discussion for differences. -->
+<!-- Include test commands, skipped checks, risks and rollback. Link prior design discussion for differences. -->

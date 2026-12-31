@@ -14,11 +14,7 @@ Use short-lived branches in your fork. For Windows plus a new device, send the s
 
 在个人 fork 创建短期分支，开 PR 时手动选择目标。跨平台新设备先向 main 提交公共样例，再向 windows 提交平台适配。设备差异用能力检测隔离。已有 PR 可沿用原目标。
 
-## Coding agents / 编码助手
-
-Start from [AGENTS.md](AGENTS.md). Give the agent the issue, target branch, device, connection path and a concrete expected outcome. Review the diff and actual test output before submitting. If a tool does not load repository instructions automatically, ask it to read the file explicitly.
-
-请先让编码助手读取仓库根目录的 AGENTS.md，说明议题、目标分支、机型、连接方式和预期行为。提交前核对改动和真实测试输出，不要把模拟回放写成真机结论。
+[Coding agent instructions / 编码助手指引](AGENTS.md)
 
 ## Pick a task / 从这里开始
 
