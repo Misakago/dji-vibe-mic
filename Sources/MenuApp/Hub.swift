@@ -169,7 +169,7 @@ final class Hub {
     private(set) var usbState: USB.State = .off
     private(set) var usbInventory: USB.Inventory = .missing
     var usbAttached: Bool { usbInventory.attached }
-    private(set) var audio = AudioRoutes.Snapshot()
+    private(set) var audio: AudioRoutes.Snapshot
     private(set) var bluetoothAccess = false
     private(set) var usbAccess = false
     private(set) var link: Link?
@@ -408,7 +408,11 @@ final class Hub {
         var title: String { localizedKey(rawValue) }
     }
 
-    init(defaults: UserDefaults = .standard, input: Interaction = Interaction()) {
+    init(
+        defaults: UserDefaults = .standard, input: Interaction = Interaction(),
+        initialAudio: AudioRoutes.Snapshot = .init()
+    ) {
+        self.audio = initialAudio
         self.input = input
         self.defaults = defaults
         // Upgrades must never silently exchange Undo and Send. Persist the

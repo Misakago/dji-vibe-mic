@@ -243,9 +243,11 @@ import RemoteCore
     let defaults = try #require(UserDefaults(suiteName: domain))
     CalibrationProfile(transmitter: "unit", pace: .normal, defaults: defaults).save(550, in: defaults)
     let input = Interaction(now: { fake.time })
-    let hub = Hub(defaults: defaults, input: input)
+    // Use the same isolated audio route in debug and optimized tests.
+    let hub = Hub(
+        defaults: defaults, input: input,
+        initialAudio: .init(virtualID: 1, virtualWritable: true, component: .ready))
     hub.save(Shortcut(63, doubleTap: true), for: .dictate)
-    hub.previewDevice()
     hub.readAccess = { .allowed }
     hub.prepareControls(readSession: { _ in stopSession })
     input.captureFocus = { _, _ in fake.focus }
