@@ -95,6 +95,8 @@ Try **Test Dictation** with Settings in front. Then focus a blank document befor
 
 ## Hardware and community
 
+[Contribute](CONTRIBUTING.md) · [Interaction guide · macOS × DJI Mic Mini](Docs/Interaction.md)
+
 **Mic Mini** is the reference model. **Mini 2** has experimental Bluetooth support. **Mini 2S, Mic, Mic 2 and Mic 3** can try the Mini protocol on compatible interfaces. Button and audio support still need hardware testing.
 
 - [More DJI microphones](https://github.com/Misakago/dji-vibe-mic/issues/5) · Test one transmitter in Practice. Share the model, firmware, connection type, button, audio and reconnect results. Issues and pull requests are welcome. Please omit recordings and device identifiers.

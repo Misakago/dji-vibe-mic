@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "one-ms-release",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [233]},
+        {"ms": 1001, "kind": "report", "usages": []}
+      ],
+      "downMs": [1000], "upMs": [1001], "practiceMs": [1001]
+    },
+    {
+      "id": "first-press-after-reconnect",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [234]},
+        {"ms": 1001, "kind": "report", "usages": []},
+        {"ms": 1100, "kind": "disconnect"},
+        {"ms": 1300, "kind": "connect"},
+        {"ms": 2291, "kind": "report", "usages": [234]},
+        {"ms": 2292, "kind": "report", "usages": []}
+      ],
+      "downMs": [1000, 2291], "upMs": [1001, 2292], "practiceMs": [1001, 2292]
+    },
+    {
+      "id": "unplug-while-held",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [233]},
+        {"ms": 1010, "kind": "disconnect"},
+        {"ms": 1100, "kind": "connect"},
+        {"ms": 1101, "kind": "report", "usages": []},
+        {"ms": 2100, "kind": "report", "usages": [233]},
+        {"ms": 2145, "kind": "report", "usages": []}
+      ],
+      "downMs": [1000, 2100], "upMs": [2145], "practiceMs": [2145]
+    },
+    {
+      "id": "unplug-during-confirmation",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [233]},
+        {"ms": 1001, "kind": "report", "usages": []},
+        {"ms": 2200, "kind": "report", "usages": [233]},
+        {"ms": 2210, "kind": "disconnect"},
+        {"ms": 2400, "kind": "connect"},
+        {"ms": 3400, "kind": "report", "usages": [233]},
+        {"ms": 3401, "kind": "report", "usages": []}
+      ],
+      "downMs": [1000, 2200, 3400], "upMs": [1001, 3401], "practiceMs": [1001, 3401]
+    },
+    {
+      "id": "overlapping-usages-and-duplicates",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [226]},
+        {"ms": 1010, "kind": "report", "usages": [233]},
+        {"ms": 1011, "kind": "report", "usages": [233]},
+        {"ms": 1012, "kind": "report", "usages": [233, 234]},
+        {"ms": 1013, "kind": "report", "usages": [234]},
+        {"ms": 1014, "kind": "report", "usages": []},
+        {"ms": 1015, "kind": "report", "usages": []}
+      ],
+      "downMs": [1010], "upMs": [1014], "practiceMs": [1014]
+    },
+    {
+      "id": "usage-swap-without-release",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [234]},
+        {"ms": 1001, "kind": "report", "usages": [233]},
+        {"ms": 1002, "kind": "report", "usages": []}
+      ],
+      "downMs": [1000], "upMs": [1002], "practiceMs": [1002]
+    },
+    {
+      "id": "guard-boundary-restarts-quiet",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 990, "kind": "report", "usages": [233]},
+        {"ms": 991, "kind": "report", "usages": []},
+        {"ms": 1000, "kind": "report", "usages": [233]},
+        {"ms": 1001, "kind": "report", "usages": []},
+        {"ms": 1991, "kind": "report", "usages": [233]},
+        {"ms": 1992, "kind": "report", "usages": []}
+      ],
+      "downMs": [990, 1000, 1991], "upMs": [991, 1001, 1992], "practiceMs": [1992]
+    },
+    {
+      "id": "hold-at-limit-then-recover",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [234]},
+        {"ms": 1700, "kind": "report", "usages": []},
+        {"ms": 2700, "kind": "report", "usages": [234]},
+        {"ms": 3399, "kind": "report", "usages": []}
+      ],
+      "downMs": [1000, 2700], "upMs": [1700, 3399], "practiceMs": [3399]
+    },
+    {
+      "id": "bounce-then-recover",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [233]},
+        {"ms": 1020, "kind": "report", "usages": []},
+        {"ms": 1030, "kind": "report", "usages": [233]},
+        {"ms": 1050, "kind": "report", "usages": []},
+        {"ms": 2030, "kind": "report", "usages": [233]},
+        {"ms": 2031, "kind": "report", "usages": []}
+      ],
+      "downMs": [1000, 1030, 2030], "upMs": [1020, 1050, 2031], "practiceMs": [1020, 2031]
+    },
+    {
+      "id": "queued-one-ms-release",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [233], "delayMs": 50},
+        {"ms": 1001, "kind": "report", "usages": [], "delayMs": 49}
+      ],
+      "downMs": [1000], "upMs": [1001], "practiceMs": [1050]
+    },
+    {
+      "id": "late-release-then-recover",
+      "events": [
+        {"ms": 0, "kind": "connect"},
+        {"ms": 1000, "kind": "report", "usages": [233]},
+        {"ms": 1001, "kind": "report", "usages": [], "delayMs": 170},
+        {"ms": 2171, "kind": "report", "usages": [233]},
+        {"ms": 2172, "kind": "report", "usages": [], "delayMs": 169}
+      ],
+      "downMs": [1000, 2171], "upMs": [1001, 2172], "practiceMs": [2341]
+    }
+  ]
+}

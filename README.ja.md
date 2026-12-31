@@ -95,6 +95,8 @@ dji-vibe-mic の「ショートカット → 音声入力」も同じキーに�
 
 ## 対応機種とコミュニティ
 
+[開発に参加](CONTRIBUTING.md) · [操作仕様 · macOS × DJI Mic Mini](Docs/Interaction.md)
+
 **初代 Mic Mini** が基準機種です。**Mini 2** の Bluetooth 接続は実験段階です。**Mini 2S、Mic、Mic 2、Mic 3** は互換インターフェースで Mini のプロトコルを試せます。ボタンと音声の実機検証が必要です。
 
 - [DJI マイクの対応機種を拡大](https://github.com/Misakago/dji-vibe-mic/issues/5) · 送信機を 1 台だけ接続して「試し押し」でお試しください。機種、ファームウェア、接続方法、ボタン・音声・再接続の結果を Issue や PR でお知らせください。録音や機器の識別情報は不要です。

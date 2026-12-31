@@ -1,0 +1,17 @@
+[
+  {"id":"open-then-expire","secondDownMs":null,"expected":"none"},
+  {"id":"too-early","secondDownMs":549,"expected":"none"},
+  {"id":"first-start","secondDownMs":550,"expected":"dictate"},
+  {"id":"first-end","secondDownMs":1049,"expected":"dictate"},
+  {"id":"first-gap","secondDownMs":1050,"expected":"none"},
+  {"id":"second-start","secondDownMs":1200,"expected":"send"},
+  {"id":"second-end","secondDownMs":1699,"expected":"send"},
+  {"id":"second-gap","secondDownMs":1700,"expected":"none"},
+  {"id":"third-start","secondDownMs":1850,"expected":"undo"},
+  {"id":"third-end","secondDownMs":2349,"expected":"undo"},
+  {"id":"expired","secondDownMs":2350,"expected":"none"},
+  {"id":"direct","secondDownMs":null,"direct":true,"expected":"dictate"},
+  {"id":"reordered","secondDownMs":1200,"order":[1,3,2],"expected":"undo"},
+  {"id":"interrupted","secondDownMs":1200,"interruptBeforeRelease":true,"expected":"none"},
+  {"id":"held","secondDownMs":1200,"holdMs":700,"expected":"none"}
+]

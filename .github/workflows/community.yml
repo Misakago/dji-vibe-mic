@@ -1,0 +1,35 @@
+name: Community checks
+on:
+  pull_request:
+    branches: [main, windows, hardware]
+  push:
+    branches: [main, windows, hardware]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: community-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Swift core (Linux)
+    runs-on: ubuntu-24.04
+    container: swift:6.2
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: ./Scripts/test-core-linux.sh
+  receiver:
+    name: Receiver fixtures (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: dotnet run --file Tests/ReceiverPractice/CheckReports.cs -- Tests/ReceiverPractice/cases.json

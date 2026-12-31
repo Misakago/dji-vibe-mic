@@ -12,7 +12,7 @@ ln -s "$PWD/Sources" "$PWD/Tests" "$PWD/Vendor" "$PWD/Docs" "$stage/"
 # replays run here. Any attempt to query the frontmost app must fail the test.
 mkdir "$stage/Replay" "$stage/ReplayTests"
 ln -s "$PWD/Sources/MenuApp"/{BeatTimeline,Interaction}.swift "$stage/Replay/"
-ln -s "$PWD/Tests/MenuAppTests/ReconnectTests.swift" "$stage/ReplayTests/"
+ln -s "$PWD/Tests/MenuAppTests"/{ReconnectTests,ReceiverPracticeTests}.swift "$stage/ReplayTests/"
 cat > "$stage/Replay/Platform.swift" <<'SWIFT'
 import Foundation
 nonisolated func uptimeMS() -> Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }

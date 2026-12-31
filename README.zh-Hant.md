@@ -95,6 +95,8 @@ DJI Mic 收音 → **dji-vibe-mic** 轉送 → 聽寫 App 辨識語音（ASR）�
 
 ## 機型支援與社群協作
 
+[參與共建](CONTRIBUTING.md) · [統一互動規範 · macOS × DJI Mic Mini](Docs/Interaction.md)
+
 **第一代 Mic Mini** 是基準機型。**Mini 2** 藍牙直連為實驗性支援。**Mini 2S、Mic、Mic 2、Mic 3** 可透過相容介面試用 Mini 協定，按鍵與收音仍待實機驗證。
 
 - [更多 DJI 麥克風](https://github.com/Misakago/dji-vibe-mic/issues/5) · 請只連接一枚發射器，在「試按」中測試。歡迎提交 Issue 或 PR，註明機型、韌體、連線方式，以及實體按鍵、收音和重新連線的結果。請勿附上錄音或裝置識別碼。

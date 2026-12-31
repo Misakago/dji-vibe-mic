@@ -95,6 +95,8 @@ dji-vibe-mic의 ‘단축키 → 받아쓰기’에도 같은 키를 지정하�
 
 ## 지원 모델과 커뮤니티
 
+[기여 안내](CONTRIBUTING.md) · [상호작용 기준 · macOS × DJI Mic Mini](Docs/Interaction.md)
+
 **1세대 Mic Mini**가 기준 모델입니다. **Mini 2**의 Bluetooth 연결은 실험 단계입니다. **Mini 2S, Mic, Mic 2, Mic 3**는 호환 인터페이스에서 Mini 프로토콜을 시험할 수 있습니다. 버튼과 오디오는 실기 검증이 필요합니다.
 
 - [DJI 마이크 지원 확대](https://github.com/Misakago/dji-vibe-mic/issues/5) · 송신기 한 대만 연결하고 ‘연습’에서 테스트하세요. 모델, 펌웨어, 연결 방식, 버튼과 오디오 및 재연결 결과를 이슈나 PR로 알려 주세요. 녹음 파일이나 기기 식별 정보는 올리지 마세요.
