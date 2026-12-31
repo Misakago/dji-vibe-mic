@@ -337,7 +337,7 @@ struct Focus {
                 }
                 let afterFirstUp = playback.now() - firstPostedAt
                 guard afterFirstUp >= 0, afterFirstUp < Self.doubleTapSecondDownLimit else {
-                    Self.finishDoubleTap(id: id, status: .expired)
+                    Self.finishDoubleTap(id: id, status: .interrupted)
                     return
                 }
                 let gap = max(0, firstPostedAt + Self.doubleTapDelays.secondDown - playback.now())
@@ -349,7 +349,7 @@ struct Focus {
                 }
                 let beforeSecondDown = playback.now() - firstPostedAt
                 guard beforeSecondDown >= 0, beforeSecondDown < Self.doubleTapSecondDownLimit else {
-                    Self.finishDoubleTap(id: id, status: .expired)
+                    Self.finishDoubleTap(id: id, status: .interrupted)
                     return
                 }
                 if let reason = Self.secondTapBlockReason(
@@ -365,7 +365,7 @@ struct Focus {
                 }
                 let postElapsed = playback.now() - firstPostedAt
                 guard postElapsed >= 0, postElapsed < Self.doubleTapSecondDownLimit else {
-                    Self.finishDoubleTap(id: id, status: .expired)
+                    Self.finishDoubleTap(id: id, status: .interrupted)
                     return
                 }
                 Self.pendingRelease = up2

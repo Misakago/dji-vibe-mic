@@ -339,7 +339,7 @@ import RemoteCore
     #expect(!retryDelivered)
 }
 
-@MainActor @Test func doubleTapStallDuringGapPostsOnlyFirstPairAndReportsExpiry() async throws {
+@MainActor @Test func doubleTapStallDuringGapPostsOnlyFirstPairAndReportsInterrupted() async throws {
     defer { Focus.releasePendingKeys() }
     let fake = FakeDoubleTap()
     var sawPendingDuringGap = false
@@ -375,7 +375,7 @@ import RemoteCore
         .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
         .init(type: .flagsChanged, keyCode: 63, flags: []),
     ])
-    #expect(env.hub.lastDelivery == .expired)
+    #expect(env.hub.lastDelivery == .interrupted)
     #expect(env.hub.withheld == 1)
     #expect(env.blocked() == 1)
 
@@ -485,8 +485,8 @@ import RemoteCore
         .init(type: .flagsChanged, keyCode: 63, flags: .maskSecondaryFn),
         .init(type: .flagsChanged, keyCode: 63, flags: []),
     ])
-    #expect(stallStatuses == [.expired])
-    #expect(stallEnv.hub.lastDelivery == .expired)
+    #expect(stallStatuses == [.interrupted])
+    #expect(stallEnv.hub.lastDelivery == .interrupted)
     #expect(stallEnv.hub.withheld == 1)
 }
 
