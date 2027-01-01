@@ -394,6 +394,7 @@ private struct Shortcuts: View {
         SettingsGroups {
             Section {
                 Toggle("仅使用听写", isOn: $hub.dictationOnly)
+                Toggle("听写开始和结束提示音", isOn: $hub.dictationSounds)
             } footer: {
                 if hub.dictationOnly {
                     Text("短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。")

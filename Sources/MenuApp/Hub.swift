@@ -33,6 +33,7 @@ final class Hub {
     @ObservationIgnored private let bluetooth = Bluetooth()
     @ObservationIgnored private let usb = USB()
     @ObservationIgnored private let routes = AudioRoutes()
+    @ObservationIgnored private let sounds = DictationSounds()
     @ObservationIgnored private let input: Interaction
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var ticker: Timer?
@@ -93,6 +94,12 @@ final class Hub {
             guard oldValue != protectPlayback else { return }
             defaults.set(protectPlayback, forKey: "protectPlayback")
             refresh()
+        }
+    }
+    var dictationSounds: Bool {
+        didSet {
+            defaults.set(dictationSounds, forKey: "dictationSounds")
+            if !dictationSounds { sounds.update(nil) }
         }
     }
     var dictationOnly: Bool {
@@ -274,6 +281,7 @@ final class Hub {
             previewModel = nil
             physicalPracticePress = nil
             input.practicing = practicing
+            if practicing { sounds.update(nil) }
             result = nil
             updateMeter()
         }
@@ -423,6 +431,7 @@ final class Hub {
         protectPlayback = defaults.object(forKey: "protectPlayback") as? Bool ?? true
         defaults.removeObject(forKey: "quickStart") // Retired in 1.0.3. Never migrate it to Dictation Only.
         dictationOnly = defaults.bool(forKey: "dictationOnly")
+        dictationSounds = defaults.bool(forKey: "dictationSounds")
         order = initial
         defaults.set(initial.stored, forKey: "beatOrder")
         input.setOrder(initial)
@@ -738,6 +747,7 @@ final class Hub {
         routes.onRestart = { [weak self] in
             guard let self else { return }
             // Core Audio invalidates device handles, not the RFCOMM button link.
+            self.sounds.update(nil)
             self.input.cancel()
             self.dictation.interrupt()
             self.audioError = nil
@@ -1004,7 +1014,14 @@ final class Hub {
     }
 
     private func updateStream() {
-        defer { scheduleCheck() }
+        defer {
+            if dictationSounds && monitoring && !practicing && !dictation.active {
+                sounds.update(audio.virtualRunning && stream == nil ? nil : audio)
+            } else {
+                sounds.update(nil)
+            }
+            scheduleCheck()
+        }
         var desired = audio.route(
             preference: preference, bluetoothLive: link == .bluetooth,
             usbAttached: receiverAudioCandidate, microphoneAllowed: microphoneAllowed,
