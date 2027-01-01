@@ -374,5 +374,5 @@
 "未检测到兼容的接收器按键接口。" = "No compatible button interface";
 "反馈兼容性" = "Report results";
 "直接使用 USB 麦克风" = "Use USB microphone directly";
-"直接使用 USB 麦克风时，仅使用听写快捷键。" = "Direct USB input switches shortcuts to Dictation Only.";
-"在听写应用中选择「Wireless Mic Rx」。短按配对键开始或结束听写。" = "Select Wireless Mic Rx in your dictation app. Press the pairing button briefly to start or stop dictation.";
+"直接使用 USB 麦克风时，仅使用听写快捷键。" = "Only Dictate is available while direct USB input is active.";
+"在听写应用中选择「%@」。短按配对键开始或结束听写。" = "Select %@ in your dictation app. Press the pairing button briefly to start or stop dictation.";

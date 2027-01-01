@@ -73,6 +73,7 @@ final class Hub {
         didSet {
             guard preference != oldValue else { return }
             defaults.set(preference.rawValue, forKey: "link")
+            if directUSBInput && (oldValue == .usb || preference == .usb) { modeChanged() }
             reconnect()
         }
     }
@@ -80,11 +81,11 @@ final class Hub {
         didSet {
             guard directUSBInput != oldValue else { return }
             defaults.set(directUSBInput, forKey: "directUSBInput")
-            if directUSBInput { dictationOnly = true }
+            modeChanged()
             reconnect()
         }
     }
-    var usesDirectUSBInput: Bool { preference == .usb && directUSBInput && dictationOnly }
+    var usesDirectUSBInput: Bool { preference == .usb && directUSBInput }
 
     var transmitter: String {
         didSet {
@@ -105,11 +106,14 @@ final class Hub {
             refresh()
         }
     }
+    // Direct USB temporarily limits actions without changing the saved shortcut mode.
+    private var savedDictationOnly: Bool
     var dictationOnly: Bool {
-        didSet {
-            guard oldValue != dictationOnly else { return }
-            defaults.set(dictationOnly, forKey: "dictationOnly")
-            if !dictationOnly { directUSBInput = false }
+        get { savedDictationOnly || usesDirectUSBInput }
+        set {
+            guard savedDictationOnly != newValue else { return }
+            savedDictationOnly = newValue
+            defaults.set(newValue, forKey: "dictationOnly")
             modeChanged()
             if requiresCalibration { guideCalibration() }
         }
@@ -433,7 +437,7 @@ final class Hub {
         let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
         protectPlayback = defaults.object(forKey: "protectPlayback") as? Bool ?? true
         defaults.removeObject(forKey: "quickStart") // Retired in 1.0.3. Never migrate it to Dictation Only.
-        dictationOnly = defaults.bool(forKey: "dictationOnly")
+        savedDictationOnly = defaults.bool(forKey: "dictationOnly")
         directUSBInput = defaults.bool(forKey: "directUSBInput")
         order = initial
         defaults.set(initial.stored, forKey: "beatOrder")

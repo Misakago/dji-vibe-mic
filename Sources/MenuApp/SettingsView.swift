@@ -304,7 +304,11 @@ private struct Devices: View {
                 }
             } footer: {
                 if hub.usesDirectUSBInput {
-                    Text("在听写应用中选择「Wireless Mic Rx」。短按配对键开始或结束听写。")
+                    if let receiver = hub.audio.receiver {
+                        Text(localized("在听写应用中选择「\(receiver.name)」。短按配对键开始或结束听写。"))
+                    } else {
+                        Text("请检查接收器与 USB 数据线。")
+                    }
                 } else if hub.dictation.phase == .idle && (!hub.audio.inputReady || hub.paused ||
                     hub.audio.virtualRunning && hub.stream == nil ||
                     hub.preference != .bluetooth && hub.usbAttached && !hub.microphoneAllowed) {
@@ -406,6 +410,7 @@ private struct Shortcuts: View {
         SettingsGroups {
             Section {
                 Toggle("仅使用听写", isOn: $hub.dictationOnly)
+                    .disabled(hub.usesDirectUSBInput)
             } footer: {
                 if hub.dictationOnly {
                     Text("短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。")
