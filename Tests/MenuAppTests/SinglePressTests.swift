@@ -143,6 +143,104 @@ import Testing
     #expect(restored.calibratedDelay == 330 && !restored.requiresCalibration)
 }
 
+@MainActor @Test func directUSBInputRequiresReceiverOnlyAndOneAudioDevice() throws {
+    let domain = "test.dji-vibe-mic." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    hub.preference = .usb
+    hub.setControlLink(.usb, transmitter: nil)
+    #expect(!hub.usesDirectUSBInput)
+    hub.directUSBInput = true
+    #expect(hub.usesDirectUSBInput && hub.visibleActions == [.dictate])
+    #expect(!hub.hasAudioPath)
+    let restored = Hub(defaults: defaults)
+    #expect(restored.usesDirectUSBInput)
+    #if DEBUG
+    restored.previewReceiver(.single(location: 1), virtualMic: false)
+    #expect(!restored.audio.inputReady)
+    #expect(restored.hasAudioPath)
+    restored.previewReceiver(.multiple)
+    #expect(!restored.hasAudioPath)
+    #endif
+    restored.preference = .automatic
+    #expect(!restored.usesDirectUSBInput)
+}
+
+@MainActor @Test func directUSBRestoresBluetoothActionsAndCalibration() throws {
+    let domain = "test.dji-vibe-mic." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    hub.order = .legacy
+    hub.preference = .bluetooth
+    hub.setControlLink(.bluetooth, transmitter: "test")
+    #expect(hub.requiresCalibration)
+    hub.preference = .usb
+    hub.setControlLink(.usb, transmitter: nil)
+    hub.directUSBInput = true
+    #expect(hub.visibleActions == [.dictate])
+    hub.preference = .bluetooth
+    hub.setControlLink(.bluetooth, transmitter: "test")
+    #expect(!hub.dictationOnly && hub.requiresCalibration)
+    #expect(hub.visibleActions == BeatOrder.legacy.actions)
+    hub.preference = .usb
+    #expect(hub.usesDirectUSBInput)
+    hub.directUSBInput = false
+    #expect(hub.visibleActions == BeatOrder.legacy.actions)
+}
+
+@MainActor @Test func directUSBPreservesBothSavedChoicesAcrossRelaunch() throws {
+    for saved in [false, true] {
+        let domain = "test.dji-vibe-mic." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let hub = Hub(defaults: defaults)
+        hub.dictationOnly = saved
+        hub.preference = .usb
+        hub.directUSBInput = true
+        let restored = Hub(defaults: defaults)
+        #expect(restored.usesDirectUSBInput && restored.dictationOnly)
+        restored.preference = .bluetooth
+        #expect(restored.dictationOnly == saved)
+        let bluetooth = Hub(defaults: defaults)
+        #expect(bluetooth.directUSBInput && !bluetooth.usesDirectUSBInput)
+        #expect(bluetooth.dictationOnly == saved)
+        bluetooth.preference = .usb
+        bluetooth.directUSBInput = false
+        #expect(bluetooth.dictationOnly == saved)
+        #expect(!Hub(defaults: defaults).directUSBInput)
+    }
+}
+
+@MainActor @Test func directUSBChangeDiscardsHeldAndQueuedPresses() throws {
+    final class Clock { var time = 1000 }
+    let clock = Clock()
+    let domain = "test.dji-vibe-mic." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let input = Interaction(now: { clock.time })
+    let hub = Hub(defaults: defaults, input: input)
+    hub.prepareControls()
+    hub.preference = .usb
+    hub.setControlLink(.usb, transmitter: nil)
+    hub.section = .practice
+    clock.time += 1500
+    input.usb(true, at: clock.time)
+    #expect(input.isPending)
+    hub.directUSBInput = true
+    #expect(!input.isPending)
+    clock.time += 80
+    input.usb(false, at: clock.time)
+    #expect(hub.result == nil && !input.isPending)
+    clock.time += 1500
+    let queued = clock.time
+    clock.time += 10
+    hub.directUSBInput = false
+    input.usb(true, at: queued)
+    #expect(!input.isPending && hub.result == nil)
+}
+
 @MainActor @Test func directUSBAndPreviewNeverIssueAnEditingAction() async throws {
     for preview in [false, true] {
         let input = Interaction()

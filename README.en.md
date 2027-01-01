@@ -59,6 +59,7 @@ In **Device**, allow **Accessibility** to send shortcuts. Use **Practice** to tr
 
 - **Bluetooth · Mic Mini** — Hold the pairing button for 2 seconds, connect in macOS Bluetooth settings and allow Bluetooth. Complete the six prompts in **Practice → Calibrate** and save. Calibration accounts for the delay between your press and the Bluetooth report.
 - **Receiver** — Pair the transmitter with the receiver, then plug the **receiver** into your Mac via USB. Allow Input Monitoring for buttons and Microphone for audio. Receiver Only skips calibration. With experimental receivers, press the physical button in Practice after each connection.
+- **Direct USB dictation (experimental)** — In **Device**, choose **Receiver Only** and enable **Use USB microphone directly**. In your dictation app select the displayed receiver (e.g. Wireless Mic Rx) and match its toggle shortcut to **Dictate**. No virtual driver is required. Press once to start and once to stop. Changing connections or disabling direct input restores your saved shortcut mode. [Test on Mic Mini 2 and Mobile RX](Docs/DirectUSB.md).
 
 <details>
 <summary>Beat order, Dictation Only and calibration</summary>

@@ -373,3 +373,6 @@
 "请在「试按」中短按一次发射器的配对键，以确认接收器按键。" = "In Practice, press the transmitter’s pairing button once to verify the receiver.";
 "未检测到兼容的接收器按键接口。" = "No compatible button interface";
 "反馈兼容性" = "Report results";
+"直接使用 USB 麦克风" = "Use USB microphone directly";
+"直接使用 USB 麦克风时，仅使用听写快捷键。" = "Only Dictate is available while direct USB input is active.";
+"在听写应用中选择「%@」。短按配对键开始或结束听写。" = "Select %@ in your dictation app. Press the pairing button briefly to start or stop dictation.";
