@@ -3,6 +3,68 @@ import RemoteCore
 import Testing
 @testable import MenuApp
 
+@MainActor @Test func dictationSoundsRequireOptInAndPersistIndependentlyOfDictationOnly() throws {
+    let domain = "dictation-sounds." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+
+    let fresh = Hub(defaults: defaults)
+    #expect(!fresh.dictationSounds)
+    fresh.dictationOnly = true
+    let upgraded = Hub(defaults: defaults)
+    #expect(upgraded.dictationOnly && !upgraded.dictationSounds)
+    upgraded.dictationSounds = true
+    upgraded.dictationOnly = false
+    let restored = Hub(defaults: defaults)
+    #expect(restored.dictationSounds && !restored.dictationOnly)
+    restored.dictationSounds = false
+    #expect(!Hub(defaults: defaults).dictationSounds)
+}
+
+@MainActor @Test func dictationCuesFollowConfirmedCaptureNotRepeatedRouteUpdates() async throws {
+    let sounds = DictationSounds()
+    var audio = AudioRoutes.Snapshot(virtualID: 77, virtualWritable: true, virtualRunning: true, component: .ready)
+    var cues: [DictationSounds.Cue] = []
+    var visible = false
+    func update() {
+        sounds.update(audio, session: { _ in
+            guard visible else { return nil }
+            return DictationSession(client: 1, device: 77, sample: .init(bar: 2, input: .virtual, running: true))
+        }, play: { cues.append($0) })
+    }
+    update()
+    await Task.yield()
+    #expect(cues.isEmpty)
+    visible = true
+    for _ in 0..<50 {
+        if !cues.isEmpty { break }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    update()
+    await Task.yield()
+    audio.virtualRunning = false
+    update()
+    update()
+    #expect(cues == [.start, .stop])
+}
+
+@MainActor @Test func cancelledDictationCueDoesNotFireAfterCaptureEnds() async throws {
+    let sounds = DictationSounds()
+    var audio = AudioRoutes.Snapshot(virtualID: 77, virtualWritable: true, virtualRunning: true, component: .ready)
+    var cues: [DictationSounds.Cue] = []
+    var visible = false
+    sounds.update(audio, session: { _ in
+        guard visible else { return nil }
+        return DictationSession(client: 1, device: 77, sample: .init(bar: 2, input: .virtual, running: true))
+    }, play: { cues.append($0) })
+    await Task.yield()
+    audio.virtualRunning = false
+    sounds.update(audio, play: { cues.append($0) })
+    visible = true
+    try await Task.sleep(for: .milliseconds(120))
+    #expect(cues.isEmpty)
+}
+
 @MainActor @Test func dictationCheckNeverInjectsAnEditOrBareKey() {
     #expect(DictationCheck.canAutomate(.standard(.dictate)))
     #expect(DictationCheck.canAutomate(Shortcut(1, [.maskControl, .maskAlternate])))

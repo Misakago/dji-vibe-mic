@@ -317,6 +317,7 @@
 "授权辅助功能" = "Allow Accessibility access";
 "无需校准" = "Not required";
 "仅使用听写" = "Dictation Only";
+"听写开始和结束提示音" = "Dictation Start and Stop Sounds";
 "短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。" = "Press once to start, again to stop. No menu, Send or Undo. Avoid rapid double presses.";
 "试按 · 听写中" = "Practice · Dictating";
 "试按 · 未听写" = "Practice · Idle";

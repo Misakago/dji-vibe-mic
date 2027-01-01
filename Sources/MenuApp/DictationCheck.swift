@@ -5,7 +5,7 @@ import Observation
 import RemoteCore
 import SwiftUI
 
-/// Sample during an explicit test or at the edges of a physical press.
+/// Sample during a test, a physical press or a virtual input transition.
 /// Window titles and pixels are never used.
 struct DictationSample {
     let bar: CGWindowID?
@@ -59,6 +59,70 @@ struct DictationSession: Equatable {
         guard apps.count == 1, let app = apps.first,
               let sample = DictationSample.read(app: app, device: device, requireBar: true) else { return nil }
         return Self(client: app.processIdentifier, device: device, sample: sample)
+    }
+}
+
+@MainActor
+final class DictationSounds {
+    enum Cue: String {
+        case start = "dt-begin", stop = "dt-confirm"
+
+        func load() -> NSSound? {
+            let path = "/System/Library/PrivateFrameworks/AssistantServices.framework/Resources/\(rawValue).caf"
+            return NSSound(contentsOfFile: path, byReference: false)
+        }
+    }
+
+    private var device: AudioDeviceID?
+    private var listening = false
+    private var pending: Task<Void, Never>?
+    private var sound: NSSound?
+
+    func update(
+        _ audio: AudioRoutes.Snapshot?,
+        session: @escaping @MainActor (AudioRoutes.Snapshot) -> DictationSession? = DictationSession.current,
+        play: ((Cue) -> Void)? = nil
+    ) {
+        guard let audio, audio.inputReady, audio.runningKnown, let id = audio.virtualID else {
+            reset()
+            return
+        }
+        if device != id { reset() }
+        guard audio.virtualRunning else {
+            if listening { emit(.stop, play) }
+            reset()
+            return
+        }
+        guard device == nil else { return }
+        device = id
+        // Core Audio may report capture before the dictation bar appears.
+        pending = Task { [weak self] in
+            for attempt in 0..<10 {
+                if attempt > 0 {
+                    do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                }
+                guard !Task.isCancelled, let self else { return }
+                if session(audio) != nil {
+                    listening = true
+                    emit(.start, play)
+                    return
+                }
+            }
+        }
+    }
+
+    private func reset() {
+        pending?.cancel()
+        pending = nil
+        device = nil
+        listening = false
+    }
+
+    private func emit(_ cue: Cue, _ play: ((Cue) -> Void)?) {
+        if let play { return play(cue) }
+        sound?.stop()
+        sound = cue.load()
+        sound?.play()
     }
 }
 
